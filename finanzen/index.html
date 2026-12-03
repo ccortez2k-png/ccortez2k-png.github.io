@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Unsere Finanzen</title>
+<title>Kommandozentrale</title>
 <!-- Finanz-App (Martin + Jacqueline). Diese Seite enthält KEINE Zahlen: Sie holt die Cockpits nach der Google-Anmeldung
      direkt aus Google Drive – mit dem Zugang der angemeldeten Person. Google lässt nur Konten an die Dateien, mit denen sie
-     geteilt sind (GmbH + Privat: Martin und Jacqueline, Familie-Detail: nur Martin). Quelle: ~/work/finanz-app/web/. -->
+     geteilt sind (alle Seiten: Martin und Jacqueline, seit 03.12.2026). Quelle: ~/work/finanz-app/web/. -->
 <style>
 /* Design „Night Glass“ (Entscheid Martin 18.10.2026, wie das Privat-Cockpit): dunkel mit Farbflecken und Glas-Kacheln, hell per Systemeinstellung. */
 :root {
@@ -61,29 +61,77 @@ main { max-width: 560px; margin: 0 auto; padding: 18px 16px calc(40px + env(safe
 h1 { margin: 6px 0 2px; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .lead { margin: 0 0 20px; color: var(--ink-2); font-size: 16px; }
 
-/* Karten: leuchtende Ampel-Kugel, Text, Pfeil */
-.karten { display: grid; gap: 12px; }
-.karte { display: grid; grid-template-columns: 46px minmax(0, 1fr) 30px; gap: 14px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; border-radius: 24px; padding: 16px 14px 16px 16px; cursor: pointer; position: relative; overflow: hidden;
-  border-color: color-mix(in srgb, var(--lc) 30%, var(--glass-brd)); transition: transform .14s ease, border-color .2s ease, box-shadow .2s ease; }
-.karte::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--lc) 14%, transparent), transparent 60%); pointer-events: none; }
-.karte > * { position: relative; }
-.karte:hover { border-color: color-mix(in srgb, var(--lc) 55%, var(--glass-brd)); }
-.karte:active { transform: scale(.98); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 14px var(--schatten), 0 0 26px color-mix(in srgb, var(--lc) 30%, transparent); }
-.orb { width: 42px; height: 42px; border-radius: 50%; justify-self: center; background: radial-gradient(circle at 35% 30%, #fff 0 6%, var(--lc) 40%, color-mix(in srgb, var(--lc) 60%, #000) 100%); box-shadow: 0 0 20px var(--lc), 0 0 50px color-mix(in srgb, var(--lc) 45%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .orb { animation: puls 3.2s ease-in-out infinite; } }
-@keyframes puls { 50% { box-shadow: 0 0 30px var(--lc), 0 0 76px color-mix(in srgb, var(--lc) 55%, transparent); } }
-.inhalt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.inhalt b { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
-.unter { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
-.st { align-self: flex-start; margin-top: 4px; padding: 5px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 650; line-height: 1.3; color: var(--ink); background: color-mix(in srgb, var(--lc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--lc) 38%, transparent); }
-.st.grau { color: var(--ink-2); background: var(--glass-2); border-color: var(--glass-brd); }
-.zeit { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-.pfeil { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--glass-brd); color: var(--ink-2); transition: transform .2s ease; }
-.karte:hover .pfeil, .karte:active .pfeil { transform: translateX(2px); color: var(--ink); }
-@media (prefers-reduced-motion: no-preference) { .karte { animation: rein .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); } }
-@keyframes rein { from { opacity: 0; transform: translateY(12px); } }
-.fuss { margin-top: 24px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+/* ===== Kommandozentrale (Martin 03.12.2026: „alles strukturiert und visuell im Blick, selbsterklärend, ohne viel Text“;
+   Experten + 21st.dev-Ideen + Team Zero). Handy: eine Spalte, nur Ebene 1. PC: mehrspaltig, Ebene 1 + 2. ===== */
+main.zentrale { max-width: 560px; }
+@media (min-width: 1000px) { main.zentrale { max-width: 1320px; padding-left: 28px; padding-right: 28px; } header { max-width: 1320px; padding-left: 28px; padding-right: 28px; } }
+.titelzeile { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
+.titelzeile h1 { margin: 0; }
+.titelzeile .heute { color: var(--ink-2); font-size: 15px; }
 
+/* Zwei Achsen ganz oben: „Heute“ (Zahl, nie Farbe ausser überfällig) und „Geld“ (Farbe + Ruhe bis …) */
+.achsen { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+.achse { border-radius: 24px; padding: 16px; position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--lc) 35%, var(--glass-brd)); }
+.achse::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--lc) 16%, transparent), transparent 62%); pointer-events: none; }
+.achse > * { position: relative; }
+.achse .was { font-size: 13px; font-weight: 650; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; }
+.achse .gross { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; margin-top: 8px; }
+.achse .klein { color: var(--ink-2); font-size: 14px; margin-top: 4px; line-height: 1.35; }
+.punkt { width: 12px; height: 12px; border-radius: 50%; background: var(--lc); box-shadow: 0 0 12px var(--lc); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .punkt.puls { animation: puls2 2.4s ease-in-out infinite; } }
+@keyframes puls2 { 50% { box-shadow: 0 0 22px var(--lc), 0 0 40px color-mix(in srgb, var(--lc) 50%, transparent); } }
+
+/* Kachelraster (Bento) */
+.raster { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } .breit { grid-column: span 2; } .achsen { grid-template-columns: 1fr 1fr; } .achse .gross { font-size: 36px; } }
+@media (max-width: 999px) { body:not(.alles) .pc { display: none !important; } }
+.mehr-knopf { display: block; margin: 14px auto 0; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2); padding: 10px 20px; border-radius: 999px; cursor: pointer; }
+@media (min-width: 1000px) { .mehr-knopf { display: none; } }
+.kachel { border-radius: 24px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative; }
+.kachel.alt { opacity: .62; filter: grayscale(.8); }
+.kopfz { display: flex; align-items: center; gap: 10px; }
+.sym { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; font-size: 18px; background: color-mix(in srgb, var(--kc, var(--series-1)) 18%, transparent); border: 1px solid color-mix(in srgb, var(--kc, var(--series-1)) 35%, transparent); }
+.kopfz b { font-size: 16px; font-weight: 700; }
+.kopfz .frage { color: var(--muted); font-size: 12.5px; display: block; font-weight: 500; }
+.kopfz .mehr { margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--ink-2); padding: 6px 11px; border-radius: 999px; cursor: pointer; background: var(--glass-2); border: 1px solid var(--glass-brd); white-space: nowrap; }
+.wert { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.wert small { font-size: 15px; font-weight: 600; color: var(--ink-2); margin-left: 4px; }
+.neg { color: var(--critical); }
+.zeile { display: flex; gap: 10px; align-items: baseline; font-size: 14.5px; line-height: 1.35; }
+.zeile .nr { min-width: 26px; height: 22px; padding: 0 6px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--glass-2); border: 1px solid var(--glass-brd); }
+.zeile .tag { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.zeile.ueber .tag { color: var(--critical); font-weight: 650; }
+.liste { display: flex; flex-direction: column; gap: 8px; }
+.chip { align-self: flex-start; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 650; line-height: 1.3; background: color-mix(in srgb, var(--lc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--lc) 38%, transparent); }
+.stand { color: var(--muted); font-size: 12px; margin-top: auto; }
+.stand.warn { color: var(--warning); font-weight: 650; }
+.frei { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.zahlen div { text-align: center; padding: 10px 4px; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--glass-brd); }
+.zahlen b { display: block; font-size: 24px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.zahlen span { font-size: 12px; color: var(--ink-2); }
+
+/* Fortschrittsring (Idee aus 21st.dev „Radial Progress“, nachgebaut ohne fremden Code) */
+.ringzeile { display: flex; align-items: center; gap: 14px; }
+.ring { width: 74px; height: 74px; flex: none; }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bahn { stroke: var(--glass-2); }
+.ring .fuell { stroke: var(--lc); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lc) 60%, transparent)); }
+@media (prefers-reduced-motion: no-preference) { .ring .fuell { transition: stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); } }
+.ring text { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.ringtext { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.ringtext b { color: var(--ink); }
+
+/* Provisionen: Balken + Linie Gewinnschwelle */
+.balken { display: flex; align-items: flex-end; gap: 6px; height: 110px; position: relative; padding-top: 6px; }
+.balken .b { flex: 1; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, var(--series-2), color-mix(in srgb, var(--series-2) 45%, transparent)); position: relative; min-height: 4px; }
+.balken .b.plan { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--series-2) 35%, transparent) 0 5px, transparent 5px 9px); border: 1px dashed color-mix(in srgb, var(--series-2) 60%, transparent); }
+.balken .linie { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--warning); }
+.balken .linie span { position: absolute; right: 0; top: -19px; font-size: 11.5px; color: var(--warning); font-weight: 650; }
+.monate { display: flex; gap: 6px; font-size: 11px; color: var(--muted); }
+.monate span { flex: 1; text-align: center; }
+.warnung { border-color: color-mix(in srgb, var(--warning) 55%, var(--glass-brd)); }
+.fuss { color: var(--muted); font-size: 12.5px; text-align: center; margin: 18px 0 0; }
 /* Anmelden, Laden, Kein Zugriff, Fehler: eine Glas-Kachel in der Mitte */
 main.mitte { max-width: 400px; margin: max(8vh, calc(24px + env(safe-area-inset-top))) auto 40px; width: calc(100% - 32px); text-align: center; padding: 34px 24px 30px; border-radius: 28px; }
 .mitte p { color: var(--ink-2); line-height: 1.5; margin: 10px 0 0; }
@@ -112,16 +160,8 @@ const CLIENT_ID = "804212958937-08bgi8qtmuk91et8ao90g8q9ubp5sfng.apps.googleuser
 const DATEIEN = {"gmbh":"1vWrb4rfI3CJynRNHRHhr49xvrBxMwylF","privat":"1EkZXE9-DwcMksjD-wD3pxPPBJJpS8L8Q","familie":"1U824B2M10KjZhwwMfZ1B0P8yEhDJyvqn","assistenz":"1NvDa0Ydx6-XW_FioMZxoMgRVeyfpbz3B"};
 const SCOPE = "https://www.googleapis.com/auth/drive.readonly";
 const ZIEL = location.origin + location.pathname;
-// Assistenz zuoberst (Martin 21.10.2026); ohne Drive-Freigabe (Jacqueline) erscheint die Karte nicht.
-const ANSICHTEN = [
-  { key: "assistenz", titel: "Assistenz", unter: "Was du entscheiden, freigeben oder erledigen musst", akzent: "var(--series-3)" },
-  { key: "gmbh", titel: "AlpenVital GmbH", unter: "Firmenkonto, Bonus, wer schuldet wem", akzent: "var(--series-2)" },
-  { key: "privat", titel: "Privat – Überblick", unter: "Haushalt, Monat, Reisekasse, Vermögen", akzent: "var(--series-1)" },
-  { key: "familie", titel: "Familie – Detail", unter: "Zahlungen, Konten, Deckung", akzent: "var(--series-3)" },
-];
-// Ampel-Farben als Design-Farben (passen sich hell/dunkel an); nur diese festen Werte kommen in style="…"
-const AMPEL = { rot: "var(--critical)", gelb: "var(--warning)", gruen: "var(--good)" };
-const PFEIL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+// Quellen der Kommandozentrale (Martin 03.12.2026); ohne Drive-Freigabe fehlt die Quelle, ihre Kacheln erscheinen nicht.
+const QUELLEN = ["assistenz", "gmbh", "familie", "privat"];
 const LOGO = '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 13l4.5-8 3 5 2-3 3.5 6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -170,10 +210,12 @@ function wann(iso) {
   return `${z(d.getDate())}.${z(d.getMonth() + 1)}., ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 
-// ---- Ansichten ----
+// ---- Kommandozentrale (Martin 03.12.2026) ----
+// Liest nur die Datenblöcke der vorhandenen Seiten (keine zweite Wahrheit). Jede Kachel zeigt ihren Stand;
+// ist eine Quelle älter als 36 h, wird die Kachel grau mit „Stand …“ – nie still grün (Team Zero 03.12.2026).
 const app = $("app");
 function zeigeAnmeldung(hinweis) {
-  app.innerHTML = `<main class="mitte"><div class="logo gross">${LOGO.replace(/18/g, "30")}</div><h1>Unsere Finanzen</h1>
+  app.innerHTML = `<main class="mitte"><div class="logo gross">${LOGO.replace(/18/g, "30")}</div><h1>Kommandozentrale</h1>
     <p>${esc(hinweis || "Privat für Martin und Jacqueline.")}<br>Bitte mit eurem Google-Konto anmelden.</p>
     <button class="knopf" id="los" type="button">Mit Google anmelden</button></main>`;
   $("los").onclick = anmelden;
@@ -195,20 +237,19 @@ async function laden() {
     const ich = (await drive("about?fields=user(displayName,emailAddress)")).user || {};
     if (ich.emailAddress) merk.set(localStorage, "fa_hint", ich.emailAddress);
     const vorname = String(ich.displayName || "").split(" ")[0] || "";
-    const karten = await Promise.all(ANSICHTEN.map(async (a) => {
+    const quellen = {};
+    await Promise.all(QUELLEN.map(async (key) => {
+      if (!DATEIEN[key]) return;
       try {
-        const [meta, html] = await Promise.all([drive(`files/${DATEIEN[a.key]}?fields=modifiedTime`), drive(`files/${DATEIEN[a.key]}?alt=media`, true)]);
-        inhalte[a.key] = html;
-        const D = datenAus(html);
-        return Object.assign({}, a, { lage: D && D.lage ? D.lage : null, zeit: meta.modifiedTime });
+        const [meta, html] = await Promise.all([drive(`files/${DATEIEN[key]}?fields=modifiedTime`), drive(`files/${DATEIEN[key]}?alt=media`, true)]);
+        inhalte[key] = html;
+        quellen[key] = { D: datenAus(html) || {}, zeit: meta.modifiedTime };
       } catch (e) {
-        if (e.abgelaufen) throw e;
-        return null;   // keine Freigabe für dieses Konto → Karte erscheint nicht
+        if (e.abgelaufen) throw e;   // keine Freigabe für dieses Konto → Quelle fehlt, Kacheln dazu erscheinen nicht
       }
     }));
-    const sichtbar = karten.filter(Boolean);
-    if (!sichtbar.length) return zeigeKeinZugriff(ich.emailAddress);
-    zeigeStart(vorname, sichtbar);
+    if (!Object.keys(quellen).length) return zeigeKeinZugriff(ich.emailAddress);
+    zeigeZentrale(vorname, quellen);
     if (location.hash.length > 1 && inhalte[location.hash.slice(1)]) oeffne(location.hash.slice(1), false);
   } catch (e) {
     if (e.abgelaufen) return anmelden();
@@ -216,20 +257,149 @@ async function laden() {
     $("nochmal").onclick = () => location.reload();
   }
 }
+
+// ---- Hilfen ----
+const ALT_STUNDEN = 36;
+const chf = (n) => (n < 0 ? "−" : "") + "CHF " + String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+const zahl = (n) => (n < 0 ? "−" : "") + String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+const tagNeu = (iso) => { const d = new Date(iso + (String(iso).length === 10 ? "T00:00:00" : "")); return isNaN(d) ? null : d; };
+const heute0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const tageBis = (iso) => { const d = tagNeu(iso); return d ? Math.round((d - heute0()) / 86400000) : null; };
+const TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const kurzTag = (iso) => { const d = tagNeu(iso); if (!d) return ""; const t = tageBis(iso); return t === 0 ? "heute" : t === 1 ? "morgen" : t === -1 ? "gestern" : `${TAGE[d.getDay()]} ${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.`; };
+const langDatum = (iso) => { const d = tagNeu(iso); return d ? `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}` : ""; };
+const alt = (q) => !q || (Date.now() - new Date(q.zeit).getTime()) / 3600000 > ALT_STUNDEN;
+const standZeile = (q) => alt(q) ? `<div class="stand warn">⚠ veraltet – Stand ${esc(wann(q.zeit))}</div>` : `<div class="stand">Stand ${esc(wann(q.zeit))}</div>`;
+const FARBE = { rot: "var(--critical)", gelb: "var(--warning)", gruen: "var(--good)", blau: "var(--series-1)" };
+const WORT = { rot: "Handeln", gelb: "Im Blick", gruen: "Alles gut", blau: "Steht an" };
+const RANG = { gruen: 0, blau: 0, gelb: 1, rot: 2 };
+const PROJ = { GmbH: "🏢", Privat: "🏠", Familie: "🏠", GbR: "🤝", Makler: "🗄️" };
+function ring(anteil, farbe, text) {
+  const r = 32, u = 2 * Math.PI * r, a = Math.max(0, Math.min(1, anteil || 0));
+  return `<svg class="ring" viewBox="0 0 80 80" style="--lc:${farbe}" aria-hidden="true"><circle class="bahn" cx="40" cy="40" r="${r}"/>
+    <circle class="fuell" cx="40" cy="40" r="${r}" stroke-dasharray="${u.toFixed(1)}" stroke-dashoffset="${u.toFixed(1)}" data-ziel="${(u * (1 - a)).toFixed(1)}"/><text x="40" y="40">${esc(text)}</text></svg>`;
+}
+function kachel({ sym, farbe, titel, frage, inhalt, mehr, q, klasse }) {
+  return `<section class="kachel glas ${klasse || ""} ${q && alt(q) ? "alt" : ""}" style="--kc:${farbe || "var(--series-1)"}">
+    <div class="kopfz"><span class="sym" aria-hidden="true">${sym}</span><span><b>${esc(titel)}</b>${frage ? `<span class="frage">${esc(frage)}</span>` : ""}</span>
+    ${mehr && inhalte[mehr] ? `<button class="mehr" type="button" data-v="${mehr}">Details ›</button>` : ""}</div>${inhalt}${q ? standZeile(q) : ""}</section>`;
+}
 function gruss() { const h = new Date().getHours(); return h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend"; }
-function zeigeStart(name, karten) {
-  const k = karten.map((c, i) => {
-    const farbe = c.lage ? AMPEL[c.lage.farbe] || c.akzent : c.akzent;
-    const status = c.lage ? `<span class="st">${esc(c.lage.titel)}</span>` : `<span class="st grau">Alle Details – Zahlungen, Konten, Deckung</span>`;
-    return `<button class="karte glas" type="button" data-v="${c.key}" style="--lc:${farbe};--i:${i}"><span class="orb" aria-hidden="true"></span><span class="inhalt">
-      <b>${esc(c.titel)}</b><span class="unter">${esc(c.unter)}</span>${status}
-      <span class="zeit">aktualisiert ${esc(wann(c.zeit))}</span></span><span class="pfeil">${PFEIL}</span></button>`;
-  }).join("");
-  app.innerHTML = `<header><div class="logo">${LOGO}</div><span>Familie Schröder</span><button class="ab glas" id="ab" type="button">Abmelden</button></header>
-    <main><h1>${esc(gruss())}${name ? ", " + esc(name) : ""}</h1><p class="lead">Was möchtest du dir anschauen?</p><nav class="karten">${k}</nav>
-    <p class="fuss">Nur für Martin und Jacqueline. Die Zahlen kommen aus euren Cockpits und werden bei jedem Cockpit-Lauf aktualisiert.</p></main>`;
+
+// ---- Die Zentrale ----
+function zeigeZentrale(name, Q) {
+  const A = Q.assistenz, G = Q.gmbh, F = Q.familie || Q.privat;
+  const Z = (A && A.D.zentrale) || null;
+  const k1 = [], k2 = [];
+
+  // Achse „Heute“: Zahl statt Ampel; rot nur bei Überfälligem
+  let heute = "";
+  if (Z) {
+    const n = Z.fuerAnzahl, u = (Z.unterwegs || []).filter((p) => !p.jacqueline).length;
+    const farbe = Z.ueberfaellig ? "rot" : n || u ? "blau" : "gruen";
+    const gross = Z.ueberfaellig ? `⚠ ${Z.ueberfaellig} überfällig` : n ? `${n} für dich` : "✔ Heute frei";
+    const klein = [u ? `📍 ${u} unterwegs` : "", Z.durchsicht.length ? `📨 ${Z.durchsicht.length} zur Durchsicht` : ""].filter(Boolean).join(" · ") || "Nichts, was auf dich wartet";
+    heute = `<div class="achse glas" style="--lc:${FARBE[farbe]}"><div class="was"><span class="punkt" ></span>Heute</div><div class="gross">${esc(gross)}</div><div class="klein">${esc(klein)}</div>${alt(A) ? standZeile(A) : ""}</div>`;
+  }
+  // Achse „Geld“: schlechtere Ampel von Firma und Familie + „Ruhe bis …“ (früheste Entscheidungsfrist)
+  const geldQ = [G, F].filter(Boolean);
+  let geld = "";
+  if (geldQ.length) {
+    const farbe = geldQ.map((q) => (q.D.lage || {}).farbe || "gruen").sort((a, b) => RANG[b] - RANG[a])[0];
+    const fristen = geldQ.map((q) => (q.D.lage || {}).ruhe_bis).filter(Boolean).sort();
+    const t = fristen.length ? tageBis(fristen[0]) : null;
+    const gross = farbe === "rot" ? "Jetzt entscheiden" : fristen.length ? `Ruhe bis ${langDatum(fristen[0]).slice(0, 6)}` : WORT[farbe];
+    const klein = farbe === "rot" ? (geldQ.find((q) => (q.D.lage || {}).farbe === "rot").D.lage.titel)
+      : fristen.length ? `noch ${t} Tage – dann ${(geldQ.find((q) => (q.D.lage || {}).ruhe_bis === fristen[0]).D.lage.titel.split("–").pop() || "").trim()}` : "Firma und Familie gedeckt";
+    geld = `<div class="achse glas" style="--lc:${FARBE[farbe]}"><div class="was"><span class="punkt ${farbe === "rot" ? "puls" : ""}"></span>Geld · ${esc(WORT[farbe])}</div><div class="gross">${esc(gross)}</div><div class="klein">${esc(klein)}</div>${geldQ.some(alt) ? `<div class="stand warn">⚠ Zahlen veraltet</div>` : ""}</div>`;
+  }
+
+  // ⚠ Warnungen (nur wenn es welche gibt): Abgleich, Herzschlag, veraltete Quellen
+  const warn = [];
+  if (Z) warn.push(...Z.warnungen);
+  if (A && A.D.stand) { const h = (iso) => (iso ? (Date.now() - new Date(iso).getTime()) / 3600000 : Infinity); if (h(A.D.stand.morgenrunde) > 26) warn.push("Morgenrunde seit über einem Tag nicht gelaufen – PC aus oder Claude-App zu?"); }
+  for (const [k, q] of Object.entries(Q)) if (alt(q)) warn.push(`${{ assistenz: "Mappe", gmbh: "Firmen-Cockpit", familie: "Familien-Cockpit", privat: "Privat-Überblick" }[k]} ist veraltet (Stand ${wann(q.zeit)}).`);
+  if (warn.length) k1.push(kachel({ sym: "⚠️", farbe: "var(--warning)", titel: "Bitte ansehen", klasse: "warnung breit", inhalt: `<div class="liste">${warn.map((w) => `<div class="zeile">${esc(w)}</div>`).join("")}</div>` }));
+
+  // 👉 Für dich
+  if (Z) {
+    const liste = Z.fuer.length ? Z.fuer.map((p, i) => `<div class="zeile ${p.tage !== null && p.tage < 0 ? "ueber" : ""} ${i >= 3 ? "pc" : ""}">${p.nr ? `<span class="nr">${p.nr}</span>` : ""}<span>${PROJ[p.projekt] || ""} ${esc(p.titel)}</span>${p.datum ? `<span class="tag">${esc(p.tage !== null && p.tage < 0 ? "überfällig" : kurzTag(p.datum))}</span>` : ""}</div>`).join("")
+      : `<div class="frei">✔ Heute frei</div>`;
+    k1.push(kachel({ sym: "👉", farbe: "var(--series-1)", titel: "Für dich", frage: "Muss ich heute etwas tun?", mehr: "assistenz", q: A,
+      inhalt: `<div class="liste">${liste}</div>${Z.fuerAnzahl > Z.fuer.length ? `<div class="stand">+${Z.fuerAnzahl - Z.fuer.length} weitere in der Mappe</div>` : ""}` }));
+    const unt = Z.unterwegs || [];
+    if (unt.length) k1.push(kachel({ sym: "📍", farbe: "var(--series-3)", titel: "Unterwegs", frage: "Muss ich irgendwo hin?",
+      inhalt: `<div class="liste">${unt.map((p) => `<div class="zeile"><span>${p.jacqueline ? "👩 " : ""}${esc(p.titel)}</span><span class="tag">${esc(kurzTag(p.datum))}</span></div>`).join("")}</div>` }));
+  }
+
+  // 🏢 Firma: Konto heute (mit Datum) + Polster-Ring + Status
+  if (G) {
+    const D = G.D, kontoHeute = D.aktuell && D.aktuell.konto != null ? D.aktuell.konto : D.konto, wann_ = D.aktuell ? D.aktuell.stand_text : D.stichtag_text;
+    const anteil = D.reserve ? D.tief / D.reserve : 0, lc = FARBE[(D.lage || {}).farbe] || "var(--series-2)";
+    k1.push(kachel({ sym: "🏢", farbe: "var(--series-2)", titel: "Firma", frage: "Kann die Firma das tragen?", mehr: "gmbh", q: G,
+      inhalt: `<div class="wert" data-zahl="${kontoHeute}">${esc(chf(kontoHeute))}<small>Konto ${esc(wann_ || "")}</small></div>
+      <div class="ringzeile">${ring(anteil, lc, Math.round(anteil * 100) + "%")}<div class="ringtext">Tiefster Stand <b>${esc(chf(D.tief))}</b> im ${esc(D.tief_monat)}<br>Polster-Ziel ${esc(chf(D.reserve))}</div></div>
+      ${D.lage ? `<span class="chip" style="--lc:${lc}">${esc(WORT[D.lage.farbe] || "")} · ${esc(D.lage.titel)}</span>` : ""}` }));
+  }
+
+  // 🏠 Familie: frei bis Monatsende + Deckung der grossen Lücke (Ring) + Ruhe bis
+  if (Q.familie) {
+    const D = Q.familie.D, frei = D.kacheln && D.kacheln.frei ? D.kacheln.frei.wert : null, R = D.risiken || {};
+    const bedarf = -(R.tief || 0), gedeckt = (R.frueher && R.frueher.stellschrauben) || ((R.eigen || {}).summe || 0) + ((R.firma || {}).summe || 0);
+    const lc = FARBE[(D.lage || {}).farbe] || "var(--series-3)";
+    k1.push(kachel({ sym: "🏠", farbe: "var(--series-3)", titel: "Familie", frage: "Kann ich mir das leisten?", mehr: "familie", q: Q.familie,
+      inhalt: `${frei != null ? `<div class="wert ${frei < 0 ? "neg" : ""}" data-zahl="${frei}">${esc(chf(frei))}<small>frei bis Monatsende</small></div>` : ""}
+      ${bedarf > 0 ? `<div class="ringzeile">${ring(gedeckt / bedarf, lc, Math.round((gedeckt / bedarf) * 100) + "%")}<div class="ringtext">${esc(R.monat || "")}: <b>${esc(chf(gedeckt))}</b> von ${esc(chf(bedarf))} gedeckt<br>${D.lage && D.lage.frist ? `entscheiden bis <b>${esc(langDatum(D.lage.frist))}</b>` : `es fehlen ${esc(chf(R.luecke || 0))}`}</div></div>` : ""}
+      ${D.lage ? `<span class="chip" style="--lc:${lc}">${esc(WORT[D.lage.farbe] || "")} · ${esc(D.lage.titel)}</span>` : ""}` }));
+    // 💱 Nächste Geldhandlung: „Jetzt tun“ aus dem Familien-Cockpit (ohne die grosse Lücke, die steht schon oben)
+    const tun = (D.now || []).filter((n) => n[0] !== "red" && n[0] !== "green").slice(0, 3);
+    if (tun.length) k1.push(kachel({ sym: "💱", farbe: "var(--warning)", titel: "Geld bewegen", frage: "Was muss ich wann mit Geld tun?", mehr: "familie", q: Q.familie,
+      inhalt: `<div class="liste">${tun.map((n) => `<div class="zeile"><span>${esc(String(n[1]).split(" – ")[0])}</span></div>`).join("")}</div>` }));
+  }
+
+  // ---- Ebene 2: am PC daneben, am Handy hinter „Mehr“ ----
+  if (G && Array.isArray(G.D.bonus) && G.D.bonus.length) {
+    const b = G.D.bonus.slice(-10), max = Math.max(G.D.break_even || 0, ...b.map((x) => x.betrag)) * 1.08;
+    const ist = G.D.bonus.filter((x) => x.art !== "geplant"), schnitt = (l) => l.reduce((s, x) => s + x.betrag, 0) / (l.length || 1);
+    const jetzt = schnitt(ist.slice(-3)), vorher = schnitt(ist.slice(-6, -3)), pfeil = jetzt > vorher * 1.02 ? "↗" : jetzt < vorher * 0.98 ? "↘" : "→";
+    k2.push(kachel({ sym: "📈", farbe: "var(--series-2)", titel: "Provisionen", frage: "Wächst die Firma?", mehr: "gmbh", q: G, klasse: "breit pc",
+      inhalt: `<div class="wert">${pfeil} ${esc(chf(jetzt))}<small>Schnitt letzte 3 Monate · Gewinnschwelle ${esc(chf(G.D.break_even || 0))}</small></div>
+      <div class="balken">${b.map((x) => `<div class="b ${x.art === "geplant" ? "plan" : ""}" style="height:${((x.betrag / max) * 100).toFixed(1)}%" title="${esc(x.lang)}: ${esc(chf(x.betrag))}"></div>`).join("")}
+      ${G.D.break_even ? `<div class="linie" style="bottom:${((G.D.break_even / max) * 100).toFixed(1)}%"><span>Gewinnschwelle</span></div>` : ""}</div>
+      <div class="monate">${b.map((x) => `<span>${esc(x.monat.split(" ")[0])}</span>`).join("")}</div>` }));
+  }
+  if (Z && Z.fristen.length) k2.push(kachel({ sym: "📅", farbe: "var(--series-1)", titel: "Deine Fristen", frage: "Was kommt in den nächsten Tagen?", mehr: "assistenz", q: A, klasse: "pc",
+    inhalt: `<div class="liste">${Z.fristen.map((f) => `<div class="zeile"><span>${PROJ[f.projekt] || ""} ${esc(f.titel)}</span><span class="tag">${esc(kurzTag(f.datum))}</span></div>`).join("")}</div>` }));
+  if (G && Array.isArray(G.D.posten)) {
+    const mwst = G.D.posten.filter((p) => /MWST|ESTV/i.test(p.wer || "") && p.st !== "erledigt");
+    const jetzt = new Date(), q = Math.floor(jetzt.getMonth() / 3), qEnde = new Date(jetzt.getFullYear(), q * 3 + 3, 0), faellig = new Date(qEnde.getTime() + 60 * 86400000);
+    k2.push(kachel({ sym: "🧾", farbe: mwst.length ? "var(--warning)" : "var(--good)", titel: "Mehrwertsteuer", frage: "Holt die Treuhänderin die Vorsteuer?", mehr: "gmbh", q: G, klasse: "pc",
+      inhalt: `${mwst.length ? mwst.map((p) => `<div class="zeile"><span>⚠ ${esc(p.kurz || p.text)}</span><span class="tag">${esc(chf(p.chf || p.betrag))}</span></div>`).join("") : `<div class="frei">✔ Keine Vorsteuer offen</div>`}
+      <div class="zeile"><span>Nächste Abrechnung Q${q + 1}</span><span class="tag">bis ${esc(langDatum(faellig.toISOString().slice(0, 10)))}</span></div>` }));
+    const offen = G.D.posten.filter((p) => p.art === "Verbindlichkeit" && p.st === "offen");
+    const summe = offen.reduce((s, p) => s + (p.chf || 0), 0);
+    k2.push(kachel({ sym: "📋", farbe: "var(--series-2)", titel: "Offene Posten Firma", frage: "Was schuldet die Firma noch?", mehr: "gmbh", q: G, klasse: "pc",
+      inhalt: `<div class="wert">${esc(chf(summe))}<small>${offen.length} Posten</small></div>
+      <div class="liste">${offen.sort((a, b) => (b.chf || 0) - (a.chf || 0)).slice(0, 4).map((p) => `<div class="zeile"><span>${esc(p.wer_kurz || p.wer)}: ${esc(p.kurz || p.text)}</span><span class="tag">${esc(chf(p.chf || 0))}</span></div>`).join("")}</div>` }));
+  }
+  if (Z) k2.push(kachel({ sym: "📬", farbe: "var(--series-3)", titel: "Post & Stand", frage: "Was läuft im Hintergrund?", mehr: "assistenz", q: A, klasse: "pc",
+    inhalt: `<div class="zahlen"><div><b>${Z.inArbeit}</b><span>in Arbeit</span></div><div><b>${Z.wartet}</b><span>wartet auf andere</span></div><div><b>${Z.erledigt}</b><span>erledigt</span></div></div>
+    ${Z.durchsicht.length ? `<div class="liste">${Z.durchsicht.map((t) => `<div class="zeile"><span>📨 ${esc(t)}</span><span class="tag">zur Durchsicht</span></div>`).join("")}</div>` : ""}
+    ${Z.post.length ? `<div class="liste">${Z.post.map((t) => `<div class="zeile"><span>${esc(t)}</span></div>`).join("")}</div>` : ""}` }));
+  if (Q.privat && Q.familie) k2.push(kachel({ sym: "👩", farbe: "var(--series-1)", titel: "Privat-Überblick", frage: "Jacquelines Sicht auf den Haushalt", mehr: "privat", q: Q.privat, klasse: "pc",
+    inhalt: Q.privat.D.lage ? `<span class="chip" style="--lc:${FARBE[Q.privat.D.lage.farbe] || "var(--series-1)"}">${esc(Q.privat.D.lage.titel)}</span>` : "" }));
+
+  app.innerHTML = `<header><div class="logo">${LOGO}</div><span>Kommandozentrale</span><button class="ab glas" id="ab" type="button">Abmelden</button></header>
+    <main class="zentrale"><div class="titelzeile"><h1>${esc(gruss())}${name ? ", " + esc(name) : ""}</h1><span class="heute">${esc(TAGE[new Date().getDay()])} ${esc(langDatum(new Date().toISOString().slice(0, 10)))}</span></div>
+    <div class="achsen">${heute}${geld}</div>
+    <div class="raster">${k1.join("")}${k2.join("")}</div>
+    ${k2.length ? `<button class="mehr-knopf glas" id="mehrk" type="button">Mehr anzeigen</button>` : ""}
+    <p class="fuss">Nur für Martin und Jacqueline. Die Zahlen kommen direkt aus den Cockpits und der Mappe – jede Kachel zeigt ihren Stand.</p></main>`;
   $("ab").onclick = abmelden;
-  app.querySelectorAll(".karte").forEach((b) => (b.onclick = () => oeffne(b.dataset.v, true)));
+  const mk = $("mehrk"); if (mk) mk.onclick = () => { document.body.classList.toggle("alles"); mk.textContent = document.body.classList.contains("alles") ? "Weniger anzeigen" : "Mehr anzeigen"; };
+  app.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => oeffne(b.dataset.v, true)));
+  // Ringe füllen sich einmal (ohne Bewegung, wenn das Gerät „weniger Bewegung“ will – dann sofort)
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".ring .fuell").forEach((c) => c.setAttribute("stroke-dashoffset", c.dataset.ziel))));
 }
 function oeffne(v, merken) {
   $("rahmen").srcdoc = inhalte[v];
