@@ -409,7 +409,9 @@ function oeffne(v, merken) {
 function schliessen() {
   $("ansicht").style.display = "none"; $("zurueck").style.display = "none"; $("rahmen").srcdoc = "";
 }
-$("zurueck").onclick = () => (history.state && history.state.v ? history.back() : (schliessen(), history.replaceState(null, "", ZIEL)));
+// Immer direkt schliessen (Martin 04.12.2026: aus „Für dich“ kam man nicht zurück) – history.back() lief vorher in den
+// Verlauf des Rahmens (Sprünge in der Mappe legen dort eigene Einträge an) statt zur Übersicht.
+$("zurueck").onclick = () => { schliessen(); history.replaceState(null, "", ZIEL); };
 addEventListener("popstate", () => (location.hash.length > 1 && inhalte[location.hash.slice(1)] ? oeffne(location.hash.slice(1), false) : schliessen()));
 
 // Abbruch oder Fehler bei Google (z. B. „Abbrechen“ gedrückt) → keine Endlosschleife, sondern Anmelde-Knopf
